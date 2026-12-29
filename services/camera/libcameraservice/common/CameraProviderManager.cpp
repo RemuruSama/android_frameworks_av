@@ -1138,6 +1138,9 @@ SystemCameraKind CameraProviderManager::ProviderInfo::DeviceInfo3::getSystemCame
     for (size_t i = 0; i < entryCap.count; ++i) {
         uint8_t capability = entryCap.data.u8[i];
         if (capability == ANDROID_REQUEST_AVAILABLE_CAPABILITIES_SYSTEM_CAMERA) {
+            if (property_get_bool("persist.vendor.camera.expose_system_camera", false)) {
+                return SystemCameraKind::PUBLIC;
+            }
             return SystemCameraKind::SYSTEM_ONLY_CAMERA;
         }
     }
