@@ -355,6 +355,9 @@ private:
 Codec2ConfigurableClient::HidlImpl::HidlImpl(const sp<Base>& base)
       : mBase{base},
         mName{[base]() -> C2String {
+                if (!base) {
+                    return "";
+                }
                 C2String outName;
                 Return<void> transStatus = base->getName(
                         [&outName](const hidl_string& name) {
@@ -2482,11 +2485,17 @@ c2_status_t Codec2Client::createInterface(
     c2_status_t status;
     Return<void> transStatus = mHidlBase1_0->createInterface(
             name,
-            [&status, interface](
+            [&status, &name, interface](
                     c2_hidl::Status s,
                     const sp<c2_hidl::IComponentInterface>& i) {
                 status = static_cast<c2_status_t>(s);
                 if (status != C2_OK) {
+                    return;
+                }
+                if (!i) {
+                    LOG(ERROR) << "createInterface(" << name.c_str()
+                               << ") -- null interface.";
+                    status = C2_CORRUPTED;
                     return;
                 }
                 *interface = std::make_shared<Interface>(i);
